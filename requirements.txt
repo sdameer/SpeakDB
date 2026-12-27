@@ -1,0 +1,9 @@
+langchain
+langsmith
+langgraph
+langchain-groq
+sqlalchemy 
+psycopg[binary]
+fastapi
+groq
+langchain-ollama
