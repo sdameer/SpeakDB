@@ -1,4 +1,4 @@
-from main import * 
+from .main import * 
 
 
 graph = StateGraph(AgentState)
@@ -23,27 +23,5 @@ graph.add_conditional_edges(
 # Tools -> Agent
 graph.add_edge("tools", "agent")
 
-# Compile Graph
+
 app = graph.compile()
-
-# User Input
-user_input = input("Ask your database: ")
-
-
-# Execute Agent
-response = app.invoke({
-    "messages": [
-        HumanMessage(content=user_input)
-    ]
-})
-
-
-# Print Output
-print("\n========== RESULT ==========\n")
-
-for msg in response["messages"]:
-
-    if isinstance(msg, AIMessage) and msg.content:
-        print(msg.content)
-
-print("\n============================")

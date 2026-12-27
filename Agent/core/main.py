@@ -37,7 +37,9 @@ GROQ_API_KEY = os.getenv('GROQ_API_KEY')
 model = ChatOllama(
     model="llama3.2:1b",
     temperature=0,
-    num_ctx=2048
+    num_ctx=2048,
+    num_predict=256,
+    keep_alive="2m"
 )
 
 
