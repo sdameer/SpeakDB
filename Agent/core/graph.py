@@ -1,4 +1,5 @@
-from .main import * 
+
+from .main import *
 
 
 graph = StateGraph(AgentState)
@@ -7,21 +8,41 @@ graph.add_node("agent", model_call)
 
 graph.add_node("tools", ToolNode(tools=[sql_executor]))
 
-# Start -> Agent
-graph.add_edge(START, "agent")
+graph.add_node("answer", answer_node)   
 
-# Agent -> Tools OR End
+graph.add_node("human_review", human_review)
+
+
+# Start -> Agent
+graph.add_edge(START ,"agent")
+
+# Agent -> Tools OR Human Review OR End
 graph.add_conditional_edges(
     "agent",
     should_continue,
+    {
+        "tools": "tools",
+        "human_review": "human_review",
+        END: END
+    }
+)
+
+
+# Human Review -> Tools OR End
+graph.add_conditional_edges(
+    "human_review",
+    after_human_review,
     {
         "tools": "tools",
         END: END
     }
 )
 
-# Tools -> Agent
-graph.add_edge("tools", "agent")
 
+graph.add_edge("tools", "answer")
+graph.add_edge("answer", END)
 
-app = graph.compile()
+memory = MemorySaver()
+
+app = graph.compile(checkpointer=memory)
+

@@ -1,22 +1,53 @@
-from .graph import *
+from core.graph import app
+from langgraph.types import Command
+from langchain_core.messages import HumanMessage, AIMessage
 
+
+config = {
+    "configurable": {
+        "thread_id": "1"
+    }
+}
+
+
+# User Input
 user_input = input("Ask your database: ")
-while user_input != "q":
 
 
-    response = app.invoke({
-        "messages": [
-            HumanMessage(content=user_input)
-        ]
-    })
+# Run Agent
+response = app.invoke({
+        "messages": [HumanMessage(content=user_input)]
+    },
+    config=config
+)
 
 
-    print("\n========== RESULT ==========\n")
+# Human In The Loop
+if "__interrupt__" in response:
 
-    for msg in response["messages"]:
+    interrupt_data = response["__interrupt__"][0].value
 
-        if isinstance(msg, AIMessage) and msg.content:
-            print(msg.content)
+    print("\n", interrupt_data["message"])
+    print("\nSQL Query:", interrupt_data["query"])
+    print("\n", interrupt_data["question"])
 
-    print("\n============================")
-    user_input = input("Ask your database: ")
+    answer = input("\nApprove? (yes/no): ")
+
+    approved = answer.strip().lower() in ["yes", "y"]
+
+    # Resume Graph
+    response = app.invoke(
+        Command(resume=approved),
+        config=config
+    )
+
+
+# Print Final Output
+print("\n========== RESULT ==========\n")
+
+for msg in response["messages"]:
+
+    if isinstance(msg, AIMessage) and msg.content:
+        print(msg.content)
+
+print("\n============================")
