@@ -3,3 +3,4 @@ vv
 .vscode
 .langgraph_api
 **/__pycache__/
+draw.dio
