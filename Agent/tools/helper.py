@@ -11,50 +11,34 @@ DATABASE_URL = os.getenv('DATABASE_URL')
 
 engine = create_engine(url=DATABASE_URL)  #type:ignore
 
-
 def get_db_schema(engine):
-    """
-    Gets all the tables form the current database
-    and provides a detailed schema of each time
-    and return the only necessary schema 
-    """
-    
     inspector = inspect(engine)
-    tables = inspector.get_table_names()
-    
-    schema_info = {}
-    for table_name in tables:
-        columns = inspector.get_columns(table_name)
-        # return a detailed dictionary of each table data 
-
-        # getting only necessary columns
-        schema_info[table_name] = [
-            {
-                "column_name": col["name"],
-                "data_type": str(col["type"]),
-                "nullable": col["nullable"]
-            }
-            for col in columns
-        ]
-
-    return schema_info
+    return {
+        table: {
+            "columns": inspector.get_columns(table),
+            "primary_key": inspector.get_pk_constraint(table)["constrained_columns"],
+            "foreign_keys": inspector.get_foreign_keys(table),
+        }
+        for table in inspector.get_table_names()
+    }
 
 def all_tables_data() -> str:
-    """
-    Gets the complete table data
-    processes into a proper text : str format
-    helps LLM to easily understand the Table Schema
-    so that i can write good queries    
-    """
-    
-    schema = get_db_schema(engine)
+    lines = []
+    for table, info in get_db_schema(engine).items():
+        lines.append(f"\nTable: {table}")
 
-    table_data = ""
+        for col in info["columns"]:
+            pk = " PRIMARY KEY" if col["name"] in info["primary_key"] else ""
+            lines.append(f"  - {col['name']} ({col['type']}){pk}")
 
-    for table, cols in schema.items():
-        table_data += f"\nTable: {table}\n"
-        for col in cols:
-            table_data += f"  - {col['column_name']} ({col['data_type']})\n"
+        for fk in info["foreign_keys"]:
+            cols = ", ".join(fk["constrained_columns"])
+            ref_cols = ", ".join(fk["referred_columns"])
+            lines.append(f"  FOREIGN KEY ({cols}) -> {fk['referred_table']}({ref_cols})")
 
-    return table_data
+    return "\n".join(lines)
 
+
+if __name__ == "__main__":
+    data = all_tables_data()
+    print(f"DATABASE : {DATABASE_URL.split("/")[-1]}\n{data}")

@@ -1,5 +1,5 @@
 from collections import Counter
-
+import re
 
 class AgentEvaluator:
     """
@@ -48,11 +48,15 @@ class AgentEvaluator:
 
         answer = answer.lower()
 
+        # return any(
+        #     expected.lower() in answer
+        #     for expected in expected_answers
+        # )
+    
         return any(
-            expected.lower() in answer
-            for expected in expected_answers
+            re.search(rf"(?<!\w){re.escape(e)}(?!\w)", answer, re.IGNORECASE)
+            for e in expected_answers
         )
-
 
     def evaluate_tool_selection(self, tools_used, expected_tools):
         """

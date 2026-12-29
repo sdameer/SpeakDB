@@ -59,7 +59,7 @@ def model_call(state: AgentState):
     SCHEMA = all_tables_data()
     response = model.invoke([
         SystemMessage(content=SQL_PROMPT.format(schema=SCHEMA)),
-        state["messages"][-1],
+        *state["messages"],
     ])
     return {"messages": [response]}
 
@@ -67,10 +67,20 @@ def model_call(state: AgentState):
 def answer_node(state: AgentState):
     history = state["messages"]
     question = next(m.content for m in reversed(history) if isinstance(m, HumanMessage))
+    # collect every tool result from the latest run
+    results = []
+    for m in reversed(history):
+        if not isinstance(m, ToolMessage):
+            break
+        results.append(m.content)
+    results.reverse()
 
+    combined = "\n".join(f"Result {i}: {r}" for i, r in enumerate(results, 1))    
     response = explainer_model.invoke([
         SystemMessage(content=ANSWER_PROMPT),
-        HumanMessage(content=f"Question: {question}\nResult: {history[-1].content}"),
+        # HumanMessage(content=f"Question: {question}\nResult: {history[-1].content}"),
+        HumanMessage(content=f"Question: {question}\n{combined}"),
+
     ])
     return {"messages": [response]}
 
@@ -85,12 +95,22 @@ def should_continue(state: AgentState):
 
     queries = [
         call["args"].get("query", "")
+        # " ".join(str(v) for v in call["args"].values())
         for call in last_message.tool_calls  # type:ignore
     ]
 
     dangerous_words = r"\b(DROP|DELETE|TRUNCATE)\b"
+    
 
     for query in queries:
+        # if the query has just update but not the where 
+        # this can be really dangerous can update all the rows 
+        # so we want to update with only with where
+        if (
+            re.search(r"\bUPDATE\b", query, re.IGNORECASE) 
+            and 
+            not re.search(r"\bWHERE\b", query, re.IGNORECASE)):
+            return "human_review"
 
         if re.search(dangerous_words, query, re.IGNORECASE):
             return "human_review"
@@ -116,7 +136,7 @@ def human_review(state: AgentState):
         "question": "This query may delete or modify data. Do you want to continue?"
     })
 
-    if decision:
+    if decision is True:
 
         return {
             "approved": True
@@ -138,4 +158,16 @@ def after_human_review(state: AgentState):
 
     return END
 
+
+def after_tools(state: AgentState):
+    failed = [
+        m for m in state["messages"]
+        if isinstance(m, ToolMessage)
+        and (m.status == "error" or str(m.content).startswith("SQL Error"))
+    ]
+    last = state["messages"][-1]
+
+    if last in failed and len(failed) <= 2:  # limits retries
+        return "agent"
+    return "answer"
 

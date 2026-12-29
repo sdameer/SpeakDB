@@ -1,11 +1,13 @@
+import uuid
 from core.graph import app
 from langgraph.types import Command
 from langchain_core.messages import HumanMessage, AIMessage
 
 
+
 config = {
     "configurable": {
-        "thread_id": "1"
+        "thread_id": str(uuid.uuid4())
     }
 }
 

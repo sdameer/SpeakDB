@@ -12,7 +12,6 @@ graph.add_node("answer", answer_node)
 
 graph.add_node("human_review", human_review)
 
-
 # Start -> Agent
 graph.add_edge(START ,"agent")
 
@@ -26,6 +25,7 @@ graph.add_conditional_edges(
         END: END
     }
 )
+graph.add_conditional_edges("tools", after_tools, ["agent", "answer"])
 
 
 # Human Review -> Tools OR End
