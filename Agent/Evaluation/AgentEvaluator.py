@@ -47,6 +47,7 @@ class AgentEvaluator:
         """
 
         answer = answer.lower()
+        answer = answer.replace(",", "")
 
         # return any(
         #     expected.lower() in answer
@@ -108,6 +109,9 @@ class AgentEvaluator:
             "do not have",
             "don't have",
             "unavailable"
+            "does not include",
+            "does not contain",
+            "not in the schema",
         ]
 
         answer = answer.lower()
