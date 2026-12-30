@@ -133,3 +133,28 @@ $("search").addEventListener("input", renderTables);
 if (window.innerWidth <= 800) document.body.classList.add("closed");
 history.forEach((m) => show(m.role, m.text));
 loadTables();
+
+function confirmQuery(info) {
+    const dialog = $("approval");
+    $("approval-question").textContent = info.question;
+    $("approval-query").textContent = info.query;
+    dialog.returnValue = ""; // Escape then counts as Cancel
+    dialog.showModal();
+    return new Promise((resolve) => {
+        dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes"), { once: true });
+    });
+}
+
+const sendRequest = request;
+request = async function(path, options) {
+    let output = await sendRequest(path, options);
+    while (output && output.approval) {
+        const approved = await confirmQuery(output.approval);
+        output = await sendRequest("/approve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ thread_id: output.approval.thread_id, approved }),
+        });
+    }
+    return output;
+};
