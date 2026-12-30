@@ -21,10 +21,10 @@ from langgraph.graph import StateGraph, START, END
 
 from typing import TypedDict, Annotated, Sequence
 
-from tools.sql_tool import sql_executor
-from tools.helper import get_db_schema, all_tables_data
+from Agent.tools.sql_tool import sql_executor
+from Agent.tools.helper import get_db_schema, all_tables_data
 
-from prompts.system_prompts import SQL_PROMPT , ANSWER_PROMPT
+from Agent.prompts.system_prompts import SQL_PROMPT , ANSWER_PROMPT
 
 import warnings
 warnings.filterwarnings('ignore')

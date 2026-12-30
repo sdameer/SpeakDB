@@ -38,7 +38,48 @@ def all_tables_data() -> str:
 
     return "\n".join(lines)
 
+def get_all_tables_data():
+    data = {}
+
+    for table in get_db_schema(engine):
+
+        with engine.connect() as conn:
+            result = conn.execute(text(f'SELECT * FROM "{table}"'))
+
+            data[table] = [
+                dict(row._mapping)
+                for row in result.fetchall()
+            ]
+
+    return data
 
 if __name__ == "__main__":
-    data = all_tables_data()
+    data = all_tables_data()    
     print(f"DATABASE : {DATABASE_URL.split("/")[-1]}\n{data}")
+    
+    
+    
+    """
+    {
+    "response": {
+        "users": [
+            {
+                "id": 1,
+                "name": "Ameer",
+                "email": "ameer@gmail.com"
+            }
+        ],
+        "products": [
+            {
+                "id": 1,
+                "name": "Laptop",
+                "price": 50000
+            }
+        ],
+        "orders": [],
+        "categories": [],
+        "order_items": []
+    }
+}
+    """
+    
