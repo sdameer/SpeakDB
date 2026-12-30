@@ -7,16 +7,20 @@
 
 ```
 SpeakDB/
+│
 ├── Agent/
 │   ├── Evaluation/
 │   │   ├── __init__.py
 │   │   ├── AgentEvaluator.py
-│   │   └── dataset.json
+│   │   ├── dataset.json
+│   │   ├── achieved_results.txt
+│   │   └── test_agent.py
 │   │
 │   ├── core/
 │   │   ├── __init__.py
 │   │   ├── graph.py
-│   │   └── main.py
+│   │   ├── main.py
+│   │   └── test_agent.py
 │   │
 │   ├── experiments/
 │   │   ├── notebook_1.ipynb
@@ -31,11 +35,14 @@ SpeakDB/
 │       ├── helper.py
 │       └── sql_tool.py
 │
-└──  App/
+└── app/
+    │
     ├── backend/
-    │   └── # Backend application files
+    │   └── views.py
     │
     └── frontend/
-        └── # Frontend application files
-
+        ├── app.html
+        ├── app.js
+        ├── index.html
+        └── style.css
 ```
