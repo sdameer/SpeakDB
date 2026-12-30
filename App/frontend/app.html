@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SQL Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="app">
+    <nav id="rail"><button id="open" class="icon" aria-label="Show tables">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+</button></nav>
+    <aside>
+        <div class="bar">
+            <h2>Tables</h2>
+            <div><button id="refresh" class="ghost">⟳ Refresh</button> <button id="close" class="icon" aria-label="Hide tables">✕</button></div>
+        </div>
+        <input id="search" type="search" placeholder="Search tables" aria-label="Search tables">
+        <div id="tables">Loading tables…</div>
+    </aside>
+    <main>
+        <div class="bar">
+            <h1>SQL Assistant</h1><button id="new" class="ghost">+ New chat</button></div>
+        <div id="chat" aria-live="polite">
+            <div id="empty">
+                <h2>Ask a question about your data.</h2>
+                <button class="example">Who are our top 5 customers by total spend?</button>
+                <button class="example">How many orders were placed each month?</button>
+                <button class="example">Which products are low in stock?</button>
+            </div>
+        </div>
+        <form id="form">
+            <input id="question" placeholder="Ask about your data" maxlength="500" autocomplete="off" aria-label="Your question">
+            <button id="send" disabled>↑ Send</button>
+        </form>
+    </main>
+    <script src="app.js"></script>
+</body>
+
+</html>

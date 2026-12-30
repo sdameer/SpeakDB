@@ -58,28 +58,5 @@ if __name__ == "__main__":
     print(f"DATABASE : {DATABASE_URL.split("/")[-1]}\n{data}")
     
     
-    
-    """
-    {
-    "response": {
-        "users": [
-            {
-                "id": 1,
-                "name": "Ameer",
-                "email": "ameer@gmail.com"
-            }
-        ],
-        "products": [
-            {
-                "id": 1,
-                "name": "Laptop",
-                "price": 50000
-            }
-        ],
-        "orders": [],
-        "categories": [],
-        "order_items": []
-    }
-}
-    """
+
     

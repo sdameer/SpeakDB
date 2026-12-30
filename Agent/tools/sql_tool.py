@@ -6,8 +6,8 @@ from .helper import engine
 def sql_executor(query: str):
     """Execute SQL queries and return the results."""
     
-    # if query.strip().lower().startswith(("delete", "drop", "truncate", "update", "insert", "alter")):
-    #     return "Only SELECT queries are allowed."
+    if query.strip().lower().startswith(("delete", "drop", "truncate", "update", "insert", "alter")):
+        return "Only SELECT queries are allowed."
 
     try:
         with engine.begin() as conn:
